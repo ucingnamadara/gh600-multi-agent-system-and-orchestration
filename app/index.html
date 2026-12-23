@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A clear, at-a-glance view of team projects, activity, and priorities.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="page-header">
+        <p class="eyebrow">Team overview</p>
+        <h1>Project Pulse</h1>
+        <p>A focused snapshot of what the team is building and what needs attention.</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <div class="page-header">
+          <h2 id="projects-heading">Projects</h2>
+          <p>Current status, latest activity, and priority at a glance.</p>
+        </div>
+        <p id="dashboard-status" data-state="loading" role="status" aria-live="polite">Loading project data…</p>
+        <div class="project-grid" aria-label="Project list"></div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const statusMessage = document.querySelector("#dashboard-status");
+        const projectGrid = document.querySelector(".project-grid");
+
+        function showMessage(message, state) {
+          statusMessage.textContent = message;
+          statusMessage.dataset.state = state;
+        }
+
+        function displayValue(value, fallback) {
+          return typeof value === "string" && value.trim() ? value.trim() : fallback;
+        }
+
+        function addLabeledValue(container, label, value, className) {
+          const item = document.createElement("div");
+          item.className = className;
+
+          const term = document.createElement("dt");
+          term.textContent = label;
+          const description = document.createElement("dd");
+          description.textContent = value;
+
+          item.append(term, description);
+          container.append(item);
+        }
+
+        function createProjectCard(project, index) {
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const header = document.createElement("header");
+          header.className = "project-card__header";
+          const heading = document.createElement("h3");
+          heading.textContent = displayValue(project.name, `Untitled project ${index + 1}`);
+          header.append(heading);
+
+          const badges = document.createElement("div");
+          badges.className = "project-card__badges";
+
+          const status = displayValue(project.status, "Unknown");
+          const statusBadge = document.createElement("span");
+          statusBadge.className = "status-badge";
+          statusBadge.dataset.status = status;
+          statusBadge.textContent = status;
+          statusBadge.setAttribute("aria-label", `Status: ${status}`);
+
+          const priority = displayValue(project.priority, "Not provided");
+          const priorityBadge = document.createElement("span");
+          priorityBadge.className = "priority-badge";
+          priorityBadge.dataset.priority = priority;
+          priorityBadge.textContent = `${priority} priority`;
+          priorityBadge.setAttribute("aria-label", `Priority: ${priority}`);
+          badges.append(statusBadge, priorityBadge);
+          header.append(badges);
+
+          const metadata = document.createElement("dl");
+          metadata.className = "project-card__meta";
+          addLabeledValue(metadata, "Owner", displayValue(project.owner, "Unknown"), "project-card__owner");
+
+          const activity = document.createElement("div");
+          activity.className = "project-card__activity";
+          const activityLabel = document.createElement("h4");
+          activityLabel.textContent = "Recent activity";
+          const activityText = document.createElement("p");
+          activityText.textContent = displayValue(project.recentActivity, "Not provided");
+          activity.append(activityLabel, activityText);
+
+          card.append(header, metadata, activity);
+          return card;
+        }
+
+        async function loadProjects() {
+          showMessage("Loading project data…", "loading");
+
+          let response;
+          try {
+            response = await fetch("project-data.json", { headers: { Accept: "application/json" } });
+          } catch {
+            showMessage("Project data could not be fetched. Check your connection and try again.", "error");
+            return;
+          }
+
+          if (!response.ok) {
+            showMessage(`Project data could not be fetched (HTTP ${response.status}).`, "error");
+            return;
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            showMessage("Project data is malformed: the file is not valid JSON.", "error");
+            return;
+          }
+
+          if (
+            !data ||
+            typeof data !== "object" ||
+            !Array.isArray(data.projects) ||
+            data.projects.some((project) => !project || typeof project !== "object" || Array.isArray(project))
+          ) {
+            showMessage("Project data is malformed: expected an object with a projects array of project objects.", "error");
+            return;
+          }
+
+          if (data.projects.length === 0) {
+            showMessage("There are no projects to display yet.", "empty");
+            return;
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          projectGrid.replaceChildren(...cards);
+          showMessage(`${cards.length} ${cards.length === 1 ? "project" : "projects"} loaded.`, "loaded");
+        }
+
+        loadProjects();
+      })();
+    </script>
+  </body>
+</html>

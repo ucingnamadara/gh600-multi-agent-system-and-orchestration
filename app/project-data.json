@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Community Hub",
+      "owner": "Mona",
+      "status": "On track",
+      "recentActivity": "Published the contributor onboarding guide and welcomed 12 new members.",
+      "priority": "High"
+    },
+    {
+      "name": "Insight Dashboard",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Completed the monthly usage report; feedback review is next.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Mobile Refresh",
+      "owner": "Avery Chen",
+      "status": "At risk",
+      "recentActivity": "The accessibility audit found three issues to resolve before release.",
+      "priority": "High"
+    },
+    {
+      "name": "Knowledge Base",
+      "owner": "Sam Rivera",
+      "status": "Planning",
+      "recentActivity": "Collected article requests from support and grouped them by topic.",
+      "priority": "Low"
+    }
+  ]
+}
